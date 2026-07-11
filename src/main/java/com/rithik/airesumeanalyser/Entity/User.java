@@ -11,6 +11,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,14 +43,14 @@ public class User extends BaseEntity {
     @Column(nullable = false, length = 20)
     private Role role;
 
-    @SuperBuilder.Default
+    @Builder.Default
     @Column(name = "is_verified", nullable = false)
     private boolean verified = false;
 
     @Column(name = "profile_picture", length = 255)
     private String profilePicture;
 
-    @SuperBuilder.Default
+    @Builder.Default
     @OneToMany(
             mappedBy = "user",
             fetch = FetchType.LAZY,
@@ -58,7 +59,7 @@ public class User extends BaseEntity {
     )
     private List<Resume> resumes = new ArrayList<>();
 
-    @SuperBuilder.Default
+    @Builder.Default
     @OneToMany(
             mappedBy = "user",
             fetch = FetchType.LAZY,
