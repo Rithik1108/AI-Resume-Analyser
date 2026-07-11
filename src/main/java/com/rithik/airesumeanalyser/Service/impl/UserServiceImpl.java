@@ -49,6 +49,12 @@ public class UserServiceImpl implements UserService {
                         new ResourceNotFoundException("User not found with id: " + id)
                 );
 
+        existingUser.updateDetails(
+                updatedUser.getFullName(),
+                updatedUser.getEmail(),
+                updatedUser.getRole()
+        );
+
         return userRepository.save(existingUser);
     }
 

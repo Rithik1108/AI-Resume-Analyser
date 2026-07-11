@@ -22,8 +22,7 @@ import java.util.List;
 @SuperBuilder
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
-public class
-User extends BaseEntity {
+public class User extends BaseEntity {
 
     @NotBlank
     @Size(max = 100)
@@ -72,6 +71,11 @@ User extends BaseEntity {
     // -------------------------
     // Business Methods
     // -------------------------
+    public void updateDetails(String fullName, String email, Role role) {
+        this.fullName = fullName;
+        this.email = email;
+        this.role = role;
+    }
 
     public void verifyEmail() {
         this.verified = true;
