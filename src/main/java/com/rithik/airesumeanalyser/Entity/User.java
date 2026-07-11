@@ -22,7 +22,8 @@ import java.util.List;
 @SuperBuilder
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
-public class User extends BaseEntity {
+public class
+User extends BaseEntity {
 
     @NotBlank
     @Size(max = 100)
