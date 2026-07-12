@@ -1,5 +1,7 @@
 package com.rithik.airesumeanalyser.Entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.rithik.airesumeanalyser.Enums.FileType;
 import com.rithik.airesumeanalyser.Enums.ParsingStatus;
 import jakarta.persistence.*;
@@ -69,6 +71,7 @@ public class Resume extends BaseEntity {
     // =====================================================
 
     @ManyToOne(fetch = FetchType.LAZY)
+    @JsonBackReference
     @JoinColumn(
             name = "user_id",
             nullable = false,
@@ -76,6 +79,7 @@ public class Resume extends BaseEntity {
     )
     private User user;
 
+    @JsonManagedReference
     @OneToOne(
             mappedBy = "resume",
             fetch = FetchType.LAZY,
@@ -85,6 +89,7 @@ public class Resume extends BaseEntity {
     private ResumeContent resumeContent;
 
     @Builder.Default
+    @JsonManagedReference
     @OneToMany(
             mappedBy = "resume",
             fetch = FetchType.LAZY,
@@ -114,6 +119,22 @@ public class Resume extends BaseEntity {
                 .fileSize(fileSize)
                 .parsingStatus(ParsingStatus.NOT_STARTED)
                 .build();
+    }
+
+    public void updateMetadata(
+            String title,
+            String originalFileName,
+            String storedFileName,
+            String filePath,
+            FileType fileType,
+            Long fileSize
+    ) {
+        this.title = title;
+        this.originalFileName = originalFileName;
+        this.storedFileName = storedFileName;
+        this.filePath = filePath;
+        this.fileType = fileType;
+        this.fileSize = fileSize;
     }
 
     // =====================================================

@@ -1,5 +1,6 @@
 package com.rithik.airesumeanalyser.Entity;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.rithik.airesumeanalyser.Entity.BaseEntity;
 import com.rithik.airesumeanalyser.Enums.Role;
 import jakarta.persistence.*;
@@ -51,6 +52,7 @@ public class User extends BaseEntity {
     private String profilePicture;
 
     @Builder.Default
+    @JsonManagedReference
     @OneToMany(
             mappedBy = "user",
             fetch = FetchType.LAZY,
@@ -94,6 +96,9 @@ public class User extends BaseEntity {
     // -------------------------
 
     public void addResume(Resume resume) {
+        if (resume == null || resumes.contains(resume)) {
+            return;
+        }
         resumes.add(resume);
         resume.assignUser(this);
     }

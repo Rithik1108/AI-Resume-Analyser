@@ -7,7 +7,7 @@ import java.util.Optional;
 
 public interface ResumeService {
 
-    Resume createResume(Resume resume);
+    Resume createResume(Long userId, Resume resume);
 
     Optional<Resume> getResumeById(Long id);
 

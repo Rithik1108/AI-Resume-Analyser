@@ -1,5 +1,7 @@
 package com.rithik.airesumeanalyser.Entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -66,6 +68,7 @@ public class Analysis extends BaseEntity {
     // =====================================================
 
     @ManyToOne(fetch = FetchType.LAZY)
+    @JsonBackReference
     @JoinColumn(
             name = "resume_id",
             nullable = false,
