@@ -1,11 +1,14 @@
 package com.rithik.airesumeanalyser.Service;
 
 import com.rithik.airesumeanalyser.Entity.Resume;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.Optional;
 
 public interface ResumeService {
+
+    Resume uploadResume(Long userId, String title, MultipartFile file);
 
     Resume createResume(Long userId, Resume resume);
 

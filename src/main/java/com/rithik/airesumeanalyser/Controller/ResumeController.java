@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -31,6 +32,24 @@ public class ResumeController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(createdResume);
+    }
+
+    @PostMapping("/users/{userId}/resumes/upload")
+    public ResponseEntity<Resume> uploadResume(
+            @PathVariable Long userId,
+            @RequestParam("title") String title,
+            @RequestParam("file") MultipartFile file
+    ) {
+
+        Resume uploadedResume = resumeService.uploadResume(
+                userId,
+                title,
+                file
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(uploadedResume);
     }
 
     @GetMapping("/resumes")
