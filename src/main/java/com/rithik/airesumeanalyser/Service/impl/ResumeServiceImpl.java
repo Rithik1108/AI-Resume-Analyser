@@ -1,12 +1,15 @@
 package com.rithik.airesumeanalyser.Service.impl;
 
 import com.rithik.airesumeanalyser.Entity.Resume;
+import com.rithik.airesumeanalyser.Entity.ResumeContent;
 import com.rithik.airesumeanalyser.Entity.User;
 import com.rithik.airesumeanalyser.Enums.FileType;
 import com.rithik.airesumeanalyser.Exception.InvalidFileException;
 import com.rithik.airesumeanalyser.Exception.ResourceNotFoundException;
+import com.rithik.airesumeanalyser.Repository.ResumeContentRepository;
 import com.rithik.airesumeanalyser.Repository.ResumeRepository;
 import com.rithik.airesumeanalyser.Repository.UserRepository;
+import com.rithik.airesumeanalyser.Service.ResumeParserService;
 import com.rithik.airesumeanalyser.Service.ResumeService;
 import com.rithik.airesumeanalyser.Storage.FileStorageService;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +29,8 @@ public class ResumeServiceImpl implements ResumeService {
     private final ResumeRepository resumeRepository;
     private final UserRepository userRepository;
     private final FileStorageService fileStorageService;
+    private final ResumeParserService resumeParserService;
+    private final ResumeContentRepository resumeContentRepository;
 
     @Value("${app.upload.dir}")
     private String uploadDirectory;
@@ -64,6 +69,36 @@ public class ResumeServiceImpl implements ResumeService {
         );
 
         user.addResume(resume);
+
+        resume = resumeRepository.save(resume);
+
+        try {
+
+            resume.markParsingStarted();
+
+            String rawText = resumeParserService.extractText(file);
+
+            ResumeContent resumeContent = ResumeContent.create(
+                    rawText,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+            );
+
+            resume.assignResumeContent(resumeContent);
+
+            resume.markParsingSuccess();
+
+            resumeContentRepository.save(resumeContent);
+
+        } catch (Exception ex) {
+
+            resume.markParsingFailed();
+
+            throw ex;
+        }
 
         return resumeRepository.save(resume);
     }
@@ -152,10 +187,9 @@ public class ResumeServiceImpl implements ResumeService {
 
         return switch (extension) {
             case "pdf" -> FileType.PDF;
-            case "doc" -> FileType.DOC;
             case "docx" -> FileType.DOCX;
             default -> throw new InvalidFileException(
-                    "Only PDF, DOC and DOCX files are supported."
+                    "Only PDF and DOCX files are supported."
             );
         };
     }
