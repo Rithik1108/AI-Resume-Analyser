@@ -9,6 +9,7 @@ import com.rithik.airesumeanalyser.Exception.ResourceNotFoundException;
 import com.rithik.airesumeanalyser.Repository.ResumeContentRepository;
 import com.rithik.airesumeanalyser.Repository.ResumeRepository;
 import com.rithik.airesumeanalyser.Repository.UserRepository;
+import com.rithik.airesumeanalyser.Service.ResumeDataNormalizerService;
 import com.rithik.airesumeanalyser.Service.ResumeParserService;
 import com.rithik.airesumeanalyser.Service.ResumeSectionExtractorService;
 import com.rithik.airesumeanalyser.Service.ResumeService;
@@ -34,6 +35,7 @@ public class ResumeServiceImpl implements ResumeService {
     private final ResumeParserService resumeParserService;
     private final ResumeContentRepository resumeContentRepository;
     private final ResumeSectionExtractorService resumeSectionExtractorService;
+    private final ResumeDataNormalizerService resumeDataNormalizerService;
 
     @Value("${app.upload.dir}")
     private String uploadDirectory;
@@ -82,6 +84,8 @@ public class ResumeServiceImpl implements ResumeService {
             String rawText = resumeParserService.extractText(file);
 
             ResumeSections sections = resumeSectionExtractorService.extractSections(rawText);
+
+            sections = resumeDataNormalizerService.normalize(sections);
 
             ResumeContent resumeContent = ResumeContent.create(
                     rawText,
