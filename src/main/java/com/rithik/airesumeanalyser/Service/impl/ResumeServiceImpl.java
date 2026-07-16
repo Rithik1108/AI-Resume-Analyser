@@ -10,8 +10,10 @@ import com.rithik.airesumeanalyser.Repository.ResumeContentRepository;
 import com.rithik.airesumeanalyser.Repository.ResumeRepository;
 import com.rithik.airesumeanalyser.Repository.UserRepository;
 import com.rithik.airesumeanalyser.Service.ResumeParserService;
+import com.rithik.airesumeanalyser.Service.ResumeSectionExtractorService;
 import com.rithik.airesumeanalyser.Service.ResumeService;
 import com.rithik.airesumeanalyser.Storage.FileStorageService;
+import com.rithik.airesumeanalyser.Util.ResumeSections;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -31,6 +33,7 @@ public class ResumeServiceImpl implements ResumeService {
     private final FileStorageService fileStorageService;
     private final ResumeParserService resumeParserService;
     private final ResumeContentRepository resumeContentRepository;
+    private final ResumeSectionExtractorService resumeSectionExtractorService;
 
     @Value("${app.upload.dir}")
     private String uploadDirectory;
@@ -78,13 +81,15 @@ public class ResumeServiceImpl implements ResumeService {
 
             String rawText = resumeParserService.extractText(file);
 
+            ResumeSections sections = resumeSectionExtractorService.extractSections(rawText);
+
             ResumeContent resumeContent = ResumeContent.create(
                     rawText,
-                    null,
-                    null,
-                    null,
-                    null,
-                    null
+                    sections.getSkills(),
+                    sections.getEducation(),
+                    sections.getExperience(),
+                    sections.getProjects(),
+                    sections.getCertifications()
             );
 
             resume.assignResumeContent(resumeContent);
