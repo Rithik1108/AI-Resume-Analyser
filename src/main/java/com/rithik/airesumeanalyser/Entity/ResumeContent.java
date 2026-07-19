@@ -2,6 +2,7 @@ package com.rithik.airesumeanalyser.Entity;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.rithik.airesumeanalyser.Ai.dto.ResumeExtractionResult;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
@@ -107,6 +108,20 @@ public class ResumeContent extends BaseEntity {
         this.experience = new ArrayList<>(experience);
         this.projects = new ArrayList<>(projects);
         this.certifications = new ArrayList<>(certifications);
+    }
+
+    public static ResumeContent fromExtractionResult(
+            String rawText,
+            ResumeExtractionResult result) {
+
+        return create(
+                rawText,
+                result.getSkills(),
+                result.getEducation(),
+                result.getExperience(),
+                result.getProjects(),
+                result.getCertifications()
+        );
     }
 
     // =====================================================

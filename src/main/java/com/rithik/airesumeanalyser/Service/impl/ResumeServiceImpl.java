@@ -1,5 +1,7 @@
 package com.rithik.airesumeanalyser.Service.impl;
 
+import com.rithik.airesumeanalyser.Ai.dto.ResumeExtractionResult;
+import com.rithik.airesumeanalyser.Ai.service.GeminiExtractionService;
 import com.rithik.airesumeanalyser.Entity.Resume;
 import com.rithik.airesumeanalyser.Entity.ResumeContent;
 import com.rithik.airesumeanalyser.Entity.User;
@@ -36,6 +38,7 @@ public class ResumeServiceImpl implements ResumeService {
     private final ResumeContentRepository resumeContentRepository;
     private final ResumeSectionExtractorService resumeSectionExtractorService;
     private final ResumeDataNormalizerService resumeDataNormalizerService;
+    private final GeminiExtractionService geminiExtractionService;
 
     @Value("${app.upload.dir}")
     private String uploadDirectory;
@@ -83,18 +86,14 @@ public class ResumeServiceImpl implements ResumeService {
 
             String rawText = resumeParserService.extractText(file);
 
-            ResumeSections sections = resumeSectionExtractorService.extractSections(rawText);
+            ResumeExtractionResult extractionResult =
+                    geminiExtractionService.extract(rawText);
 
-            sections = resumeDataNormalizerService.normalize(sections);
-
-            ResumeContent resumeContent = ResumeContent.create(
-                    rawText,
-                    sections.getSkills(),
-                    sections.getEducation(),
-                    sections.getExperience(),
-                    sections.getProjects(),
-                    sections.getCertifications()
-            );
+            ResumeContent resumeContent =
+                    ResumeContent.fromExtractionResult(
+                            rawText,
+                            extractionResult
+                    );
 
             resume.assignResumeContent(resumeContent);
 
