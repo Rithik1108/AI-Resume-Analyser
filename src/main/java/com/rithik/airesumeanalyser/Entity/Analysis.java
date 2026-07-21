@@ -42,17 +42,20 @@ public class Analysis extends BaseEntity {
     @Builder.Default
     private List<String> missingSkills = new ArrayList<>();
 
-    @Lob
-    @Column(columnDefinition = "LONGTEXT")
-    private String strengths;
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "json")
+    @Builder.Default
+    private List<String> strengths = new ArrayList<>();
 
-    @Lob
-    @Column(columnDefinition = "LONGTEXT")
-    private String weaknesses;
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "json")
+    @Builder.Default
+    private List<String> weaknesses = new ArrayList<>();
 
-    @Lob
-    @Column(columnDefinition = "LONGTEXT")
-    private String suggestions;
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "json")
+    @Builder.Default
+    private List<String> suggestions = new ArrayList<>();
 
     @Column(name = "ai_model", length = 100)
     private String aiModel;
@@ -92,9 +95,9 @@ public class Analysis extends BaseEntity {
             BigDecimal overallScore,
             List<String> matchedSkills,
             List<String> missingSkills,
-            String strengths,
-            String weaknesses,
-            String suggestions,
+            List<String> strengths,
+            List<String> weaknesses,
+            List<String> suggestions,
             String aiModel,
             String promptVersion,
             LocalDateTime analyzedAt
@@ -108,9 +111,21 @@ public class Analysis extends BaseEntity {
                 .missingSkills(missingSkills != null
                         ? new ArrayList<>(missingSkills)
                         : new ArrayList<>())
-                .strengths(strengths)
-                .weaknesses(weaknesses)
-                .suggestions(suggestions)
+                .strengths(
+                        strengths != null
+                                ? new ArrayList<>(strengths)
+                                : new ArrayList<>()
+                )
+                .weaknesses(
+                        weaknesses != null
+                                ? new ArrayList<>(weaknesses)
+                                : new ArrayList<>()
+                )
+                .suggestions(
+                        suggestions != null
+                                ? new ArrayList<>(suggestions)
+                                : new ArrayList<>()
+                )
                 .aiModel(aiModel)
                 .promptVersion(promptVersion)
                 .analyzedAt(analyzedAt)

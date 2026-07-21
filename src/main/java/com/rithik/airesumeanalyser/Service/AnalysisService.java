@@ -1,23 +1,26 @@
 package com.rithik.airesumeanalyser.Service;
 
-import com.rithik.airesumeanalyser.Entity.Analysis;
+import com.rithik.airesumeanalyser.Dto.request.AnalysisRequest;
+import com.rithik.airesumeanalyser.Dto.response.AnalysisResponse;
 
 import java.util.List;
-import java.util.Optional;
 
 public interface AnalysisService {
 
-    Analysis createAnalysis(Analysis analysis);
+    AnalysisResponse createAnalysis(AnalysisRequest request);
 
-    Optional<Analysis> getAnalysisById(Long id);
+    AnalysisResponse runAnalysis(Long resumeId,
+                                 Long jobDescriptionId);
 
-    List<Analysis> getAllAnalyses();
+    AnalysisResponse getAnalysisById(Long id);
 
-    List<Analysis> getAnalysesByResumeId(Long resumeId);
+    List<AnalysisResponse> getAllAnalyses();
 
-    List<Analysis> getAnalysesByJobDescriptionId(Long jobDescriptionId);
+    List<AnalysisResponse> getAnalysesByResumeId(Long resumeId);
 
-    List<Analysis> getAnalysesByResumeAndJobDescription(
+    List<AnalysisResponse> getAnalysesByJobDescriptionId(Long jobDescriptionId);
+
+    List<AnalysisResponse> getAnalysesByResumeAndJobDescription(
             Long resumeId,
             Long jobDescriptionId
     );

@@ -1,5 +1,6 @@
 package com.rithik.airesumeanalyser.Service;
 
+import com.rithik.airesumeanalyser.Dto.response.UserResponse;
 import com.rithik.airesumeanalyser.Entity.User;
 
 import java.util.List;
@@ -7,15 +8,15 @@ import java.util.Optional;
 
 public interface UserService {
 
-    User createUser(User user);
+    UserResponse createUser(User user);
 
-    Optional<User> getUserById(Long id);
+    UserResponse getUserById(Long id);
 
-    Optional<User> getUserByEmail(String email);
+    Optional<UserResponse> getUserByEmail(String email);
 
-    List<User> getAllUsers();
+    List<UserResponse> getAllUsers();
 
-    User updateUser(Long id, User user);
+    UserResponse updateUser(Long id, User user);
 
     void deleteUser(Long id);
 

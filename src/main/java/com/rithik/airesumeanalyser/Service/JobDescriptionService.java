@@ -1,5 +1,7 @@
 package com.rithik.airesumeanalyser.Service;
 
+import com.rithik.airesumeanalyser.Dto.request.JobDescriptionRequest;
+import com.rithik.airesumeanalyser.Dto.response.JobDescriptionResponse;
 import com.rithik.airesumeanalyser.Entity.JobDescription;
 
 import java.util.List;
@@ -7,15 +9,18 @@ import java.util.Optional;
 
 public interface JobDescriptionService {
 
-    JobDescription createJobDescription(JobDescription jobDescription);
+    JobDescriptionResponse createJobDescription(
+            Long userId,
+            JobDescriptionRequest request
+    );
 
-    Optional<JobDescription> getJobDescriptionById(Long id);
+    JobDescriptionResponse getJobDescriptionById(Long id);
 
-    List<JobDescription> getAllJobDescriptions();
+    List<JobDescriptionResponse> getAllJobDescriptions();
 
-    List<JobDescription> getJobDescriptionsByUserId(Long userId);
+    List<JobDescriptionResponse> getJobDescriptionsByUserId(Long userId);
 
-    JobDescription updateJobDescription(Long id, JobDescription updatedJobDescription);
+    JobDescriptionResponse updateJobDescription(Long id, JobDescription updatedJobDescription);
 
     void deleteJobDescription(Long id);
 }

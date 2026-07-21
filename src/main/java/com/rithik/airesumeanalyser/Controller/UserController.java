@@ -1,7 +1,7 @@
 package com.rithik.airesumeanalyser.Controller;
 
+import com.rithik.airesumeanalyser.Dto.response.UserResponse;
 import com.rithik.airesumeanalyser.Entity.User;
-import com.rithik.airesumeanalyser.Exception.ResourceNotFoundException;
 import com.rithik.airesumeanalyser.Service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -18,9 +18,9 @@ public class UserController {
     private final UserService userService;
 
     @PostMapping
-    public ResponseEntity<User> createUser(@RequestBody User user) {
+    public ResponseEntity<UserResponse> createUser(@RequestBody User user) {
 
-        User savedUser = userService.createUser(user);
+        UserResponse savedUser = userService.createUser(user);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -28,28 +28,26 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<User> getUser(@PathVariable Long id) {
+    public ResponseEntity<UserResponse> getUser(@PathVariable Long id) {
 
-        User user = userService.getUserById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("User not found with id: " + id));
+        UserResponse user = userService.getUserById(id);
 
         return ResponseEntity.ok(user);
     }
 
     @GetMapping
-    public ResponseEntity<List<User>> getAllUsers() {
+    public ResponseEntity<List<UserResponse>> getAllUsers() {
 
         return ResponseEntity.ok(userService.getAllUsers());
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<User> updateUser(
+    public ResponseEntity<UserResponse> updateUser(
             @PathVariable Long id,
             @RequestBody User user
     ) {
 
-        User updatedUser = userService.updateUser(id, user);
+        UserResponse updatedUser = userService.updateUser(id, user);
 
         return ResponseEntity.ok(updatedUser);
     }
@@ -61,5 +59,4 @@ public class UserController {
 
         return ResponseEntity.noContent().build();
     }
-
 }

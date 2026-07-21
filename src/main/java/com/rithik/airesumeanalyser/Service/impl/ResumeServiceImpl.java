@@ -2,12 +2,14 @@ package com.rithik.airesumeanalyser.Service.impl;
 
 import com.rithik.airesumeanalyser.Ai.dto.ResumeExtractionResult;
 import com.rithik.airesumeanalyser.Ai.service.GeminiExtractionService;
+import com.rithik.airesumeanalyser.Dto.response.ResumeResponse;
 import com.rithik.airesumeanalyser.Entity.Resume;
 import com.rithik.airesumeanalyser.Entity.ResumeContent;
 import com.rithik.airesumeanalyser.Entity.User;
 import com.rithik.airesumeanalyser.Enums.FileType;
 import com.rithik.airesumeanalyser.Exception.InvalidFileException;
 import com.rithik.airesumeanalyser.Exception.ResourceNotFoundException;
+import com.rithik.airesumeanalyser.Mapper.ResumeMapper;
 import com.rithik.airesumeanalyser.Repository.ResumeContentRepository;
 import com.rithik.airesumeanalyser.Repository.ResumeRepository;
 import com.rithik.airesumeanalyser.Repository.UserRepository;
@@ -39,12 +41,13 @@ public class ResumeServiceImpl implements ResumeService {
     private final ResumeSectionExtractorService resumeSectionExtractorService;
     private final ResumeDataNormalizerService resumeDataNormalizerService;
     private final GeminiExtractionService geminiExtractionService;
+    private final ResumeMapper resumeMapper;
 
     @Value("${app.upload.dir}")
     private String uploadDirectory;
 
     @Override
-    public Resume uploadResume(
+    public ResumeResponse uploadResume(
             Long userId,
             String title,
             MultipartFile file
@@ -108,11 +111,13 @@ public class ResumeServiceImpl implements ResumeService {
             throw ex;
         }
 
-        return resumeRepository.save(resume);
+        resume = resumeRepository.save(resume);
+
+        return resumeMapper.toResponse(resume);
     }
 
     @Override
-    public Resume createResume(Long userId, Resume resume) {
+    public ResumeResponse createResume(Long userId, Resume resume) {
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() ->
@@ -123,29 +128,42 @@ public class ResumeServiceImpl implements ResumeService {
 
         user.addResume(resume);
 
-        return resumeRepository.save(resume);
+        resume = resumeRepository.save(resume);
+
+        return resumeMapper.toResponse(resume);
+    }
+
+    @Transactional(readOnly = true)
+    public ResumeResponse getResumeById(Long id) {
+
+        Resume resume = resumeRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Resume not found with id: " + id
+                        )
+                );
+
+        return resumeMapper.toResponse(resume);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<Resume> getResumeById(Long id) {
-        return resumeRepository.findById(id);
+    public List<ResumeResponse> getAllResumes() {
+        return resumeMapper.toResponseList(
+                resumeRepository.findAll()
+        );
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<Resume> getAllResumes() {
-        return resumeRepository.findAll();
+    public List<ResumeResponse> getResumesByUserId(Long userId) {
+        return resumeMapper.toResponseList(
+                resumeRepository.findByUserId(userId)
+        );
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public List<Resume> getResumesByUserId(Long userId) {
-        return resumeRepository.findByUserId(userId);
-    }
-
-    @Override
-    public Resume updateResume(Long id, Resume updatedResume) {
+    public ResumeResponse updateResume(Long id, Resume updatedResume) {
 
         Resume existingResume = resumeRepository.findById(id)
                 .orElseThrow(() ->
@@ -168,7 +186,9 @@ public class ResumeServiceImpl implements ResumeService {
                 updatedResume.getFileSize()
         );
 
-        return resumeRepository.save(existingResume);
+        existingResume = resumeRepository.save(existingResume);
+
+        return resumeMapper.toResponse(existingResume);
     }
 
     @Override

@@ -63,6 +63,14 @@ public class JobDescription extends BaseEntity {
     )
     private User user;
 
+    @OneToOne(
+            mappedBy = "jobDescription",
+            fetch = FetchType.LAZY,
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    private JobDescriptionContent jobDescriptionContent;
+
     @Builder.Default
     @OneToMany(
             mappedBy = "jobDescription",
@@ -104,6 +112,26 @@ public class JobDescription extends BaseEntity {
     // =====================================================
     // Relationship Helpers
     // =====================================================
+
+    public void assignJobDescriptionContent(JobDescriptionContent content) {
+
+        if (content == null) {
+            return;
+        }
+
+        this.jobDescriptionContent = content;
+        content.assignJobDescription(this);
+    }
+
+    public void removeJobDescriptionContent() {
+
+        if (jobDescriptionContent == null) {
+            return;
+        }
+
+        jobDescriptionContent.removeJobDescription();
+        jobDescriptionContent = null;
+    }
 
     void assignUser(User user) {
         this.user = user;

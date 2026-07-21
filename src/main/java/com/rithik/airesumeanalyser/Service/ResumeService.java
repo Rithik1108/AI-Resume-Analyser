@@ -1,5 +1,6 @@
 package com.rithik.airesumeanalyser.Service;
 
+import com.rithik.airesumeanalyser.Dto.response.ResumeResponse;
 import com.rithik.airesumeanalyser.Entity.Resume;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -8,17 +9,17 @@ import java.util.Optional;
 
 public interface ResumeService {
 
-    Resume uploadResume(Long userId, String title, MultipartFile file);
+    ResumeResponse uploadResume(Long userId, String title, MultipartFile file);
 
-    Resume createResume(Long userId, Resume resume);
+    ResumeResponse createResume(Long userId, Resume resume);
 
-    Optional<Resume> getResumeById(Long id);
+    ResumeResponse getResumeById(Long id);
 
-    List<Resume> getAllResumes();
+    List<ResumeResponse> getAllResumes();
 
-    List<Resume> getResumesByUserId(Long userId);
+    List<ResumeResponse> getResumesByUserId(Long userId);
 
-    Resume updateResume(Long id, Resume updatedResume);
+    ResumeResponse updateResume(Long id, Resume updatedResume);
 
     void deleteResume(Long id);
 }

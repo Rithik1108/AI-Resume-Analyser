@@ -1,5 +1,6 @@
 package com.rithik.airesumeanalyser.Controller;
 
+import com.rithik.airesumeanalyser.Dto.response.ResumeResponse;
 import com.rithik.airesumeanalyser.Entity.Resume;
 import com.rithik.airesumeanalyser.Exception.ResourceNotFoundException;
 import com.rithik.airesumeanalyser.Service.ResumeService;
@@ -19,7 +20,7 @@ public class ResumeController {
     private final ResumeService resumeService;
 
     @PostMapping("/users/{userId}/resumes")
-    public ResponseEntity<Resume> createResume(
+    public ResponseEntity<ResumeResponse> createResume(
             @PathVariable Long userId,
             @RequestBody Resume resume
     ) {
@@ -27,7 +28,7 @@ public class ResumeController {
         // We will associate the User in the next step.
         // For now this endpoint is only the controller.
 
-        Resume createdResume = resumeService.createResume(userId,resume);
+        ResumeResponse createdResume = resumeService.createResume(userId, resume);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -35,13 +36,13 @@ public class ResumeController {
     }
 
     @PostMapping("/users/{userId}/resumes/upload")
-    public ResponseEntity<Resume> uploadResume(
+    public ResponseEntity<ResumeResponse> uploadResume(
             @PathVariable Long userId,
             @RequestParam("title") String title,
             @RequestParam("file") MultipartFile file
     ) {
 
-        Resume uploadedResume = resumeService.uploadResume(
+        ResumeResponse uploadedResume = resumeService.uploadResume(
                 userId,
                 title,
                 file
@@ -53,7 +54,7 @@ public class ResumeController {
     }
 
     @GetMapping("/resumes")
-    public ResponseEntity<List<Resume>> getAllResumes() {
+    public ResponseEntity<List<ResumeResponse>> getAllResumes() {
 
         return ResponseEntity.ok(
                 resumeService.getAllResumes()
@@ -61,22 +62,17 @@ public class ResumeController {
     }
 
     @GetMapping("/resumes/{id}")
-    public ResponseEntity<Resume> getResumeById(
+    public ResponseEntity<ResumeResponse> getResumeById(
             @PathVariable Long id
     ) {
 
-        Resume resume = resumeService.getResumeById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Resume not found with id: " + id
-                        )
-                );
-
-        return ResponseEntity.ok(resume);
+        return ResponseEntity.ok(
+                resumeService.getResumeById(id)
+        );
     }
 
     @GetMapping("/users/{userId}/resumes")
-    public ResponseEntity<List<Resume>> getResumesByUser(
+    public ResponseEntity<List<ResumeResponse>> getResumesByUser(
             @PathVariable Long userId
     ) {
 
@@ -86,7 +82,7 @@ public class ResumeController {
     }
 
     @PutMapping("/resumes/{id}")
-    public ResponseEntity<Resume> updateResume(
+    public ResponseEntity<ResumeResponse> updateResume(
             @PathVariable Long id,
             @RequestBody Resume resume
     ) {
