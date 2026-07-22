@@ -9,15 +9,16 @@ import java.util.Optional;
 
 public interface ResumeService {
 
-    ResumeResponse uploadResume(Long userId, String title, MultipartFile file);
+    ResumeResponse uploadResume(
+            String title,
+            MultipartFile file
+    );
 
-    ResumeResponse createResume(Long userId, Resume resume);
+    ResumeResponse createResume(Resume resume);
 
     ResumeResponse getResumeById(Long id);
 
-    List<ResumeResponse> getAllResumes();
-
-    List<ResumeResponse> getResumesByUserId(Long userId);
+    List<ResumeResponse> getCurrentUserResumes();
 
     ResumeResponse updateResume(Long id, Resume updatedResume);
 

@@ -13,10 +13,7 @@ import com.rithik.airesumeanalyser.Mapper.ResumeMapper;
 import com.rithik.airesumeanalyser.Repository.ResumeContentRepository;
 import com.rithik.airesumeanalyser.Repository.ResumeRepository;
 import com.rithik.airesumeanalyser.Repository.UserRepository;
-import com.rithik.airesumeanalyser.Service.ResumeDataNormalizerService;
-import com.rithik.airesumeanalyser.Service.ResumeParserService;
-import com.rithik.airesumeanalyser.Service.ResumeSectionExtractorService;
-import com.rithik.airesumeanalyser.Service.ResumeService;
+import com.rithik.airesumeanalyser.Service.*;
 import com.rithik.airesumeanalyser.Storage.FileStorageService;
 import com.rithik.airesumeanalyser.Util.ResumeSections;
 import lombok.RequiredArgsConstructor;
@@ -34,31 +31,21 @@ import java.util.Optional;
 public class ResumeServiceImpl implements ResumeService {
 
     private final ResumeRepository resumeRepository;
-    private final UserRepository userRepository;
     private final FileStorageService fileStorageService;
     private final ResumeParserService resumeParserService;
     private final ResumeContentRepository resumeContentRepository;
-    private final ResumeSectionExtractorService resumeSectionExtractorService;
-    private final ResumeDataNormalizerService resumeDataNormalizerService;
     private final GeminiExtractionService geminiExtractionService;
     private final ResumeMapper resumeMapper;
+    private final CurrentUserService currentUserService;
 
     @Value("${app.upload.dir}")
     private String uploadDirectory;
 
-    @Override
     public ResumeResponse uploadResume(
-            Long userId,
             String title,
             MultipartFile file
-    ) {
-
-        User user = userRepository.findById(userId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "User not found with id: " + userId
-                        )
-                );
+    ){
+        User user = currentUserService.getCurrentUser();
 
         String storedFileName = fileStorageService.storeFile(file);
 
@@ -117,14 +104,9 @@ public class ResumeServiceImpl implements ResumeService {
     }
 
     @Override
-    public ResumeResponse createResume(Long userId, Resume resume) {
+    public ResumeResponse createResume(Resume resume) {
 
-        User user = userRepository.findById(userId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "User not found with id: " + userId
-                        )
-                );
+        User user = currentUserService.getCurrentUser();
 
         user.addResume(resume);
 
@@ -136,7 +118,10 @@ public class ResumeServiceImpl implements ResumeService {
     @Transactional(readOnly = true)
     public ResumeResponse getResumeById(Long id) {
 
-        Resume resume = resumeRepository.findById(id)
+        User currentUser = currentUserService.getCurrentUser();
+
+        Resume resume = resumeRepository
+                .findByIdAndUser(id, currentUser)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
                                 "Resume not found with id: " + id
@@ -146,26 +131,25 @@ public class ResumeServiceImpl implements ResumeService {
         return resumeMapper.toResponse(resume);
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<ResumeResponse> getAllResumes() {
-        return resumeMapper.toResponseList(
-                resumeRepository.findAll()
-        );
-    }
 
     @Override
     @Transactional(readOnly = true)
-    public List<ResumeResponse> getResumesByUserId(Long userId) {
+    public List<ResumeResponse> getCurrentUserResumes() {
+
+        User currentUser = currentUserService.getCurrentUser();
+
         return resumeMapper.toResponseList(
-                resumeRepository.findByUserId(userId)
+                resumeRepository.findByUser(currentUser)
         );
     }
 
     @Override
     public ResumeResponse updateResume(Long id, Resume updatedResume) {
 
-        Resume existingResume = resumeRepository.findById(id)
+        User currentUser = currentUserService.getCurrentUser();
+
+        Resume existingResume = resumeRepository
+                .findByIdAndUser(id, currentUser)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
                                 "Resume not found with id: " + id
@@ -194,7 +178,10 @@ public class ResumeServiceImpl implements ResumeService {
     @Override
     public void deleteResume(Long id) {
 
-        Resume resume = resumeRepository.findById(id)
+        User currentUser = currentUserService.getCurrentUser();
+
+        Resume resume = resumeRepository
+                .findByIdAndUser(id, currentUser)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
                                 "Resume not found with id: " + id

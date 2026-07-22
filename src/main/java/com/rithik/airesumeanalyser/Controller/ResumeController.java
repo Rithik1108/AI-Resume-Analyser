@@ -19,31 +19,28 @@ public class ResumeController {
 
     private final ResumeService resumeService;
 
-    @PostMapping("/users/{userId}/resumes")
+    @PostMapping("/resumes")
     public ResponseEntity<ResumeResponse> createResume(
-            @PathVariable Long userId,
             @RequestBody Resume resume
     ) {
 
         // We will associate the User in the next step.
         // For now this endpoint is only the controller.
 
-        ResumeResponse createdResume = resumeService.createResume(userId, resume);
+        ResumeResponse createdResume = resumeService.createResume(resume);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(createdResume);
     }
 
-    @PostMapping("/users/{userId}/resumes/upload")
+    @PostMapping("/resumes/upload")
     public ResponseEntity<ResumeResponse> uploadResume(
-            @PathVariable Long userId,
             @RequestParam("title") String title,
             @RequestParam("file") MultipartFile file
     ) {
 
         ResumeResponse uploadedResume = resumeService.uploadResume(
-                userId,
                 title,
                 file
         );
@@ -54,10 +51,10 @@ public class ResumeController {
     }
 
     @GetMapping("/resumes")
-    public ResponseEntity<List<ResumeResponse>> getAllResumes() {
+    public ResponseEntity<List<ResumeResponse>> getCurrentUserResumes() {
 
         return ResponseEntity.ok(
-                resumeService.getAllResumes()
+                resumeService.getCurrentUserResumes()
         );
     }
 
@@ -71,15 +68,6 @@ public class ResumeController {
         );
     }
 
-    @GetMapping("/users/{userId}/resumes")
-    public ResponseEntity<List<ResumeResponse>> getResumesByUser(
-            @PathVariable Long userId
-    ) {
-
-        return ResponseEntity.ok(
-                resumeService.getResumesByUserId(userId)
-        );
-    }
 
     @PutMapping("/resumes/{id}")
     public ResponseEntity<ResumeResponse> updateResume(

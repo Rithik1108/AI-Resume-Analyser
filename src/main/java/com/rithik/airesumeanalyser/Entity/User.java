@@ -48,6 +48,22 @@ public class User extends BaseEntity {
     @Column(name = "is_verified", nullable = false)
     private boolean verified = false;
 
+    @Builder.Default
+    @Column(name = "enabled", nullable = false)
+    private boolean enabled = true;
+
+    @Builder.Default
+    @Column(name = "account_non_expired", nullable = false)
+    private boolean accountNonExpired = true;
+
+    @Builder.Default
+    @Column(name = "account_non_locked", nullable = false)
+    private boolean accountNonLocked = true;
+
+    @Builder.Default
+    @Column(name = "credentials_non_expired", nullable = false)
+    private boolean credentialsNonExpired = true;
+
     @Column(name = "profile_picture", length = 255)
     private String profilePicture;
 
@@ -70,6 +86,25 @@ public class User extends BaseEntity {
     )
     private List<JobDescription> jobDescriptions = new ArrayList<>();
 
+    public static User create(
+            String fullName,
+            String email,
+            String encodedPassword,
+            Role role
+    ) {
+        return User.builder()
+                .fullName(fullName)
+                .email(email)
+                .password(encodedPassword)
+                .role(role)
+                .verified(false)
+                .enabled(true)
+                .accountNonExpired(true)
+                .accountNonLocked(true)
+                .credentialsNonExpired(true)
+                .build();
+    }
+
     // -------------------------
     // Business Methods
     // -------------------------
@@ -81,6 +116,22 @@ public class User extends BaseEntity {
 
     public void verifyEmail() {
         this.verified = true;
+    }
+
+    public void disable() {
+        this.enabled = false;
+    }
+
+    public void enable() {
+        this.enabled = true;
+    }
+
+    public void lock() {
+        this.accountNonLocked = false;
+    }
+
+    public void unlock() {
+        this.accountNonLocked = true;
     }
 
     public void updateProfilePicture(String profilePicture) {
